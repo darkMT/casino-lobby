@@ -1,13 +1,14 @@
 import React, { useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { ENV } from "../../config/env";
-import { closeGameSession, openGameSession } from "./slotSlice";
+import { closeGameSession, openGameSession, toggleFavorite } from "./slotSlice";
 import { useLaunchGameMutation } from "../../features/slots/slotsApi";
 import type { GameMode } from "../../types/game";
 
 export const GameModal: React.FC = () => {
   const dispatch = useAppDispatch();
   const activeSession = useAppSelector((state) => state.slots.activeSession);
+  const favoriteIds = useAppSelector((state) => state.slots.favoriteIds);
   const [launchGame, { isLoading: isSwitchingMode }] = useLaunchGameMutation();
   const [pendingMode, setPendingMode] = React.useState<GameMode | null>(null);
 
@@ -29,6 +30,7 @@ export const GameModal: React.FC = () => {
   if (!activeSession) return null;
 
   const { game, mode, launchUrl } = activeSession;
+  const isFavorite = favoriteIds.includes(game.id);
 
   const handleSwitchMode = async (nextMode: GameMode) => {
     if (nextMode === mode || isSwitchingMode) return;
@@ -107,6 +109,36 @@ export const GameModal: React.FC = () => {
                 Real
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => dispatch(toggleFavorite(game.id))}
+              aria-label={
+                isFavorite ? "Remove from favorites" : "Add to favorites"
+              }
+              aria-pressed={isFavorite}
+              title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+              className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition ${
+                isFavorite
+                  ? "border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20"
+                  : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-rose-500 dark:border-slate-800 dark:bg-[#1c2228] dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-rose-400"
+              }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className={`h-4 w-4 transition-transform active:scale-90 ${
+                  isFavorite ? "fill-current" : "fill-none"
+                }`}
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"
+                />
+              </svg>
+            </button>
 
             <button
               type="button"
