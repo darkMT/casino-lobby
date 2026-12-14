@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="innerBg" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#132221" />
+      <stop offset="100%" stop-color="#0b1313" />
+    </radialGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="50%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="emeraldDeep" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7dc6f" />
+      <stop offset="50%" stop-color="#d4af37" />
+      <stop offset="100%" stop-color="#a67c1e" />
+    </linearGradient>
+    <linearGradient id="yellowSevenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="45%" stop-color="#facc15" />
+      <stop offset="100%" stop-color="#ca8a04" />
+    </linearGradient>
+  </defs>
+
+  
+  <circle cx="128" cy="128" r="122" fill="url(#emeraldGrad)" stroke="#065f46" stroke-width="3" />
+  <circle cx="128" cy="128" r="108" fill="none" stroke="#064e3b" stroke-width="6" />
+
+  
+  <g stroke="url(#goldGrad)" stroke-width="15" stroke-linecap="butt">
+    <line x1="115" y1="14" x2="141" y2="14" />
+    <line x1="201" y1="36" x2="220" y2="55" />
+    <line x1="242" y1="115" x2="242" y2="141" />
+    <line x1="220" y1="201" x2="201" y2="220" />
+    <line x1="141" y1="242" x2="115" y2="242" />
+    <line x1="55" y1="220" x2="36" y2="201" />
+    <line x1="14" y1="141" x2="14" y2="115" />
+    <line x1="36" y1="55" x2="55" y2="36" />
+  </g>
+
+  
+  <circle cx="128" cy="128" r="113" fill="none" stroke="url(#goldGrad)" stroke-width="3" />
+
+  
+  <circle cx="128" cy="128" r="97" fill="url(#innerBg)" stroke="url(#goldGrad)" stroke-width="4.5" />
+  <circle cx="128" cy="128" r="89" fill="none" stroke="#1b3330" stroke-width="2" />
+
+  
+  <path d="M98 76 L91 48 L112 60 L128 38 L144 60 L165 48 L158 76 Z" fill="url(#emeraldGrad)" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="128,53 133,62 128,71 123,62" fill="url(#goldGrad)" />
+
+  
+  <path d="M128 76 C108 97, 70 119, 70 150 C70 172, 88 184, 108 180 C115 178, 121 174, 124 169 L114 202 L142 202 L132 169 C135 174, 141 178, 148 180 C168 184, 186 172, 186 150 C186 119, 148 97, 128 76 Z" fill="url(#emeraldDeep)" stroke="url(#goldGrad)" stroke-width="4" stroke-linejoin="round" />
+
+  
+  <path d="M88 88 H170 L170 107 L124 192 H98 L142 110 H106 V123 H88 Z" fill="url(#yellowSevenGrad)" stroke="#78350f" stroke-width="3.5" stroke-linejoin="round" />
+
+  
+  <path d="M94 94 H160 L157 100 H94 Z" fill="#fef9c3" opacity="0.65" />
+</svg>

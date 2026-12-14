@@ -1,0 +1,181 @@
+import React, { useEffect } from "react";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { ENV } from "../../config/env";
+import { closeGameSession, openGameSession } from "./slotSlice";
+import { useLaunchGameMutation } from "../../features/slots/slotsApi";
+import type { GameMode } from "../../types/game";
+
+export const GameModal: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const activeSession = useAppSelector((state) => state.slots.activeSession);
+  const [launchGame, { isLoading: isSwitchingMode }] = useLaunchGameMutation();
+  const [pendingMode, setPendingMode] = React.useState<GameMode | null>(null);
+
+  useEffect(() => {
+    if (!activeSession) return;
+
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dispatch(closeGameSession());
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeSession, dispatch]);
+
+  if (!activeSession) return null;
+
+  const { game, mode, launchUrl } = activeSession;
+
+  const handleSwitchMode = async (nextMode: GameMode) => {
+    if (nextMode === mode || isSwitchingMode) return;
+    setPendingMode(nextMode);
+    try {
+      const response = await launchGame({
+        gameId: game.id,
+        mode: nextMode,
+      }).unwrap();
+      dispatch(
+        openGameSession({
+          game,
+          mode: nextMode,
+          launchUrl: response.launchUrl,
+        }),
+      );
+    } catch (err) {
+      console.error("Failed to switch game mode:", err);
+    } finally {
+      setPendingMode(null);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={game.title}
+      className="animate-backdrop-fade fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-1.5 backdrop-blur-xs sm:p-4 dark:bg-black/80"
+      onClick={() => dispatch(closeGameSession())}
+    >
+      <div
+        key={activeSession.game.id}
+        onClick={(e) => e.stopPropagation()}
+        className="animate-modal-pop flex h-[calc(100dvh-0.75rem)] max-h-[calc(100dvh-0.75rem)] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:h-[82vh] sm:max-h-[90vh] sm:rounded-2xl dark:border-slate-800 dark:bg-[#111519]"
+      >
+        <div className="flex shrink-0 items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2.5 sm:items-center sm:px-4 sm:py-3 dark:border-slate-800/90 dark:bg-[#151a1f]">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <h2 className="truncate text-sm font-extrabold text-slate-900 sm:text-base dark:text-white">
+                {game.title}
+              </h2>
+              <span className="shrink-0 rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 uppercase dark:text-emerald-400">
+                {mode}
+              </span>
+            </div>
+            <p className="truncate text-left text-[11px] text-slate-500 sm:text-xs dark:text-slate-400">
+              {game.provider} • RTP {game.rtp}% • {game.volatility} Volatility
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex w-fit shrink-0 self-start rounded-lg border border-slate-200 bg-slate-200/70 p-0.5 text-[11px] font-bold sm:self-center dark:border-slate-800 dark:bg-[#0d1013]">
+              <button
+                type="button"
+                disabled={isSwitchingMode}
+                onClick={() => handleSwitchMode("demo")}
+                className={`shrink-0 cursor-pointer rounded-md px-2 py-0.5 whitespace-nowrap transition sm:px-2.5 ${
+                  mode === "demo"
+                    ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white dark:shadow-none"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                }`}
+              >
+                Demo
+              </button>
+              <button
+                type="button"
+                disabled={isSwitchingMode}
+                onClick={() => handleSwitchMode("real")}
+                className={`shrink-0 cursor-pointer rounded-md px-2 py-0.5 whitespace-nowrap transition sm:px-2.5 ${
+                  mode === "real"
+                    ? "bg-emerald-500 text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                }`}
+              >
+                Real
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => dispatch(closeGameSession())}
+              aria-label="Close game modal"
+              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:text-slate-950 dark:border-slate-800 dark:bg-[#1c2228] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        {/* Game stage remains dark in both themes for optimal canvas contrast */}
+        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#0b0e11] via-[#10151a] to-[#0b0e11]">
+          {isSwitchingMode ? (
+            <p className="text-xs font-semibold text-slate-400">
+              Starting {pendingMode ?? mode} session...
+            </p>
+          ) : ENV.USE_MOCK_API ? (
+            <div className="flex flex-col items-center justify-center p-4 text-center sm:p-6">
+              <img
+                src={game.thumbnailUrl}
+                alt={game.title}
+                className="mb-4 h-32 w-48 rounded-xl border border-slate-800 object-cover shadow-lg sm:h-44 sm:w-64"
+              />
+              <p className="text-xs font-bold tracking-wider text-emerald-400 uppercase">
+                {mode === "demo"
+                  ? "Free Play Session Active"
+                  : "Real Money Session Active"}
+              </p>
+              <p className="mt-1 max-w-md text-xs text-slate-400 sm:text-sm">
+                Connected to{" "}
+                <span className="font-semibold text-slate-200">
+                  {game.provider}
+                </span>{" "}
+                lobby container.
+              </p>
+              <p className="mt-2 max-w-full truncate rounded border border-slate-800/80 bg-[#14191e] px-2.5 py-1 font-mono text-[10px] text-slate-500">
+                {launchUrl}
+              </p>
+            </div>
+          ) : (
+            <iframe
+              src={launchUrl}
+              title={game.title}
+              allow="autoplay; fullscreen; encrypted-media"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-4 dark:border-slate-800/90 dark:bg-[#151a1f]">
+          <span className="text-[11px] text-slate-500 sm:text-xs dark:text-slate-400">
+            Press{" "}
+            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] text-slate-700 dark:border-transparent dark:bg-slate-800 dark:text-slate-200">
+              ESC
+            </kbd>{" "}
+            or tap outside to exit
+          </span>
+          <button
+            type="button"
+            onClick={() => dispatch(closeGameSession())}
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-100 dark:border-transparent dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            Back to Lobby
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

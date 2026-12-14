@@ -1,0 +1,186 @@
+import type { SlotGame } from "../../types/game";
+
+export const MOCK_SLOT_GAMES: SlotGame[] = [
+  {
+    id: "gates-of-olympus",
+    title: "Gates of Olympus",
+    provider: "Pragmatic Play",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.5,
+    volatility: "High",
+    vertical: "slots",
+    category: ["popular"],
+    isNew: false,
+  },
+  {
+    id: "sweet-bonanza",
+    title: "Sweet Bonanza",
+    provider: "Pragmatic Play",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.48,
+    volatility: "High",
+    vertical: "slots",
+    category: ["popular"],
+    isNew: false,
+  },
+  {
+    id: "bonanza-megaways",
+    title: "Bonanza Megaways",
+    provider: "Big Time Gaming",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1516934024742-b461fba47600?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.0,
+    volatility: "High",
+    vertical: "slots",
+    category: ["popular", "megaways"],
+  },
+  {
+    id: "mega-moolah",
+    title: "Mega Moolah",
+    provider: "Games Global",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=600&q=80",
+    rtp: 93.42,
+    volatility: "Medium",
+    vertical: "slots",
+    category: ["popular", "jackpot"],
+  },
+  {
+    id: "book-of-dead",
+    title: "Book of Dead",
+    provider: "Play'n GO",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.21,
+    volatility: "High",
+    vertical: "slots",
+    category: ["popular"],
+  },
+  {
+    id: "gonzos-quest-megaways",
+    title: "Gonzo's Quest Megaways",
+    provider: "Red Tiger",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?auto=format&fit=crop&w=600&q=80",
+    rtp: 95.77,
+    volatility: "High",
+    vertical: "slots",
+    category: ["megaways", "popular"],
+    isNew: true,
+  },
+  {
+    id: "starburst",
+    title: "Starburst",
+    provider: "NetEnt",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.09,
+    volatility: "Low",
+    vertical: "slots",
+    category: ["popular"],
+  },
+  {
+    id: "divine-fortune",
+    title: "Divine Fortune",
+    provider: "NetEnt",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.59,
+    volatility: "Medium",
+    vertical: "slots",
+    category: ["jackpot"],
+  },
+  {
+    id: "big-bass-bonanza",
+    title: "Big Bass Bonanza",
+    provider: "Reel Kingdom",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.71,
+    volatility: "High",
+    vertical: "slots",
+    category: ["popular"],
+  },
+  {
+    id: "extra-chilli-megaways",
+    title: "Extra Chilli Megaways",
+    provider: "Big Time Gaming",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.82,
+    volatility: "High",
+    vertical: "slots",
+    category: ["megaways"],
+  },
+  {
+    id: "wolf-gold",
+    title: "Wolf Gold",
+    provider: "Pragmatic Play",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1507146426996-ef05306b995a?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.01,
+    volatility: "Medium",
+    vertical: "slots",
+    category: ["jackpot", "popular"],
+  },
+  {
+    id: "buffalo-king-megaways",
+    title: "Buffalo King Megaways",
+    provider: "Pragmatic Play",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.52,
+    volatility: "High",
+    vertical: "slots",
+    category: ["megaways"],
+    isNew: true,
+  },
+  {
+    id: "age-of-the-gods",
+    title: "Age of the Gods",
+    provider: "Playtech",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80",
+    rtp: 95.02,
+    volatility: "Medium",
+    vertical: "slots",
+    category: ["jackpot"],
+  },
+  {
+    id: "sugar-rush-1000",
+    title: "Sugar Rush 1000",
+    provider: "Pragmatic Play",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80",
+    rtp: 96.53,
+    volatility: "High",
+    vertical: "slots",
+    category: ["popular"],
+    isNew: true,
+  },
+  {
+    id: "white-rabbit-megaways",
+    title: "White Rabbit Megaways",
+    provider: "Big Time Gaming",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
+    rtp: 97.72,
+    volatility: "High",
+    vertical: "slots",
+    category: ["megaways"],
+  },
+  {
+    id: "hall-of-gods",
+    title: "Hall of Gods",
+    provider: "NetEnt",
+    thumbnailUrl:
+      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80",
+    rtp: 95.3,
+    volatility: "Medium",
+    vertical: "slots",
+    category: ["jackpot"],
+    isNew: true,
+  },
+];
