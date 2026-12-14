@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, type SubmitEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   useGetUserProfileQuery,
@@ -24,7 +24,7 @@ export const ProfilePage: React.FC = () => {
     }
   }, [profile]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     await updateProfile({ username, email, currency });
   };
