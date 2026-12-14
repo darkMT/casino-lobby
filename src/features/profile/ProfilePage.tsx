@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type SubmitEvent } from "react";
+import React, { useState, type SubmitEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   useGetUserProfileQuery,
@@ -7,27 +7,96 @@ import {
 import type { UserProfile } from "../../types/profile";
 import { Spinner } from "../../components/UI/Spinner";
 
-export const ProfilePage: React.FC = () => {
-  const { data: profile, isLoading, isError } = useGetUserProfileQuery();
+interface ProfileFormProps {
+  profile: UserProfile;
+}
+
+const ProfileForm: React.FC<ProfileFormProps> = ({ profile }) => {
   const [updateProfile, { isLoading: isSaving, isSuccess }] =
     useUpdateUserProfileMutation();
 
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [currency, setCurrency] = useState<UserProfile["currency"]>("EUR");
-
-  useEffect(() => {
-    if (profile) {
-      setUsername(profile.username);
-      setEmail(profile.email);
-      setCurrency(profile.currency);
-    }
-  }, [profile]);
+  const [username, setUsername] = useState(profile.username);
+  const [email, setEmail] = useState(profile.email);
+  const [currency, setCurrency] = useState<UserProfile["currency"]>(
+    profile.currency,
+  );
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     await updateProfile({ username, email, currency });
   };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-xl border border-slate-200 bg-white p-3 transition-colors md:p-5 dark:border-slate-800 dark:bg-[#14181c]"
+    >
+      <div>
+        <label className="mb-1.5 block text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
+          Username
+        </label>
+        <input
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#0f1317] dark:text-white dark:focus:bg-[#0f1317]"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
+          Email Address
+        </label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#0f1317] dark:text-white dark:focus:bg-[#0f1317]"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
+          Preferred Currency
+        </label>
+        <select
+          value={currency}
+          onChange={(e) =>
+            setCurrency(e.target.value as UserProfile["currency"])
+          }
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#0f1317] dark:text-white dark:focus:bg-[#0f1317]"
+        >
+          <option value="EUR">EUR (€)</option>
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+      </div>
+
+      <div className="flex items-center justify-between pt-2">
+        {isSuccess ? (
+          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            Profile updated successfully.
+          </span>
+        ) : (
+          <span />
+        )}
+
+        <button
+          type="submit"
+          disabled={isSaving}
+          className="cursor-pointer rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isSaving ? "Saving..." : "Save Changes"}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+export const ProfilePage: React.FC = () => {
+  const { data: profile, isLoading, isError } = useGetUserProfileQuery();
 
   if (isLoading) {
     return (
@@ -44,6 +113,8 @@ export const ProfilePage: React.FC = () => {
       </div>
     );
   }
+
+  const formKey = `${profile.id}-${profile.username}-${profile.email}-${profile.currency}`;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -84,71 +155,7 @@ export const ProfilePage: React.FC = () => {
         </span>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-3 transition-colors md:p-5 dark:border-slate-800 dark:bg-[#14181c]"
-      >
-        <div>
-          <label className="mb-1.5 block text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Username
-          </label>
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#0f1317] dark:text-white dark:focus:bg-[#0f1317]"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Email Address
-          </label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#0f1317] dark:text-white dark:focus:bg-[#0f1317]"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-left text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Preferred Currency
-          </label>
-          <select
-            value={currency}
-            onChange={(e) =>
-              setCurrency(e.target.value as UserProfile["currency"])
-            }
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#0f1317] dark:text-white dark:focus:bg-[#0f1317]"
-          >
-            <option value="EUR">EUR (€)</option>
-            <option value="USD">USD ($)</option>
-            <option value="GBP">GBP (£)</option>
-          </select>
-        </div>
-
-        <div className="flex items-center justify-between pt-2">
-          {isSuccess ? (
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              Profile updated successfully.
-            </span>
-          ) : (
-            <span />
-          )}
-
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="cursor-pointer rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSaving ? "Saving..." : "Save Changes"}
-          </button>
-        </div>
-      </form>
+      <ProfileForm key={formKey} profile={profile} />
     </div>
   );
 };
