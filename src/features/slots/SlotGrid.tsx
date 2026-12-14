@@ -8,7 +8,7 @@ import { LobbyBannerCarousel } from "./LobbyBannerCarousel";
 import { GameCarouselRow } from "./GameCarouselRow";
 import { ProviderCarouselRow } from "./ProviderCarouselRow";
 import { VideoSpotlightSection } from "./VideoSpotlightSection";
-import { SlotCard } from "./SlotCard";
+import { VirtualizedSlotGrid } from "./VirtualizedSlotGrid";
 import type { GameCategory, SlotGame, GameMode } from "../../types/game";
 
 interface SlotGridProps {
@@ -274,18 +274,13 @@ export const SlotGrid: React.FC<SlotGridProps> = ({ category }) => {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {filteredGames.map((game: SlotGame) => (
-            <SlotCard
-              key={game.id}
-              game={game}
-              isFavorite={favoriteIds.includes(game.id)}
-              onToggleFavorite={handleToggleFavorite}
-              onLaunch={handleLaunch}
-              isLaunching={isLaunching}
-            />
-          ))}
-        </div>
+        <VirtualizedSlotGrid
+          games={filteredGames}
+          favoriteIds={favoriteIds}
+          isLaunching={isLaunching}
+          onToggleFavorite={handleToggleFavorite}
+          onLaunch={handleLaunch}
+        />
       )}
     </section>
   );
