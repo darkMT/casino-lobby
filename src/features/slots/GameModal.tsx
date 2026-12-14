@@ -88,7 +88,7 @@ export const GameModal: React.FC = () => {
                 onClick={() => handleSwitchMode("demo")}
                 className={`shrink-0 cursor-pointer rounded-md px-2 py-0.5 whitespace-nowrap transition sm:px-2.5 ${
                   mode === "demo"
-                    ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white dark:shadow-none"
+                    ? "bg-white text-slate-900 shadow-xs dark:bg-emerald-500 dark:text-slate-950 dark:shadow-none"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                 }`}
               >
