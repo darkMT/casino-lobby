@@ -107,7 +107,7 @@ export const SlotCard: React.FC<SlotCardProps> = ({
                 : `Add ${game.title} to favorites`
             }
             onClick={() => onToggleFavorite(game.id)}
-            className="shrink-0 rounded-md px-1.5 py-0.5 text-xl text-amber-500 transition hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-slate-800"
+            className="h-7 w-7 shrink-0 rounded-md px-1.5 py-0.5 text-xl text-amber-500 transition hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-slate-800"
           >
             <svg
               viewBox="0 0 24 24"
