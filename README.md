@@ -16,3 +16,4 @@ A responsive, category-driven casino lobby built with **React 19.3**, **React Co
 - Redux Toolkit & RTK Query
 - React Router
 - Tailwind CSS
+"# Casino Lobby" 
