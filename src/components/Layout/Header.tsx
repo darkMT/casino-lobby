@@ -5,6 +5,7 @@ import {
   setMobileMenuOpen,
   toggleSidebar,
 } from "../../features/slots/slotSlice";
+import { logoutDummyUser, openAuthModal } from "../../features/auth/authSlice";
 import { HEADER_SITE_LINKS } from "../../config/navigation";
 import { SITE_CONFIG } from "../../config/site";
 import { ThemeToggle } from "../ThemeToggle";
@@ -17,9 +18,15 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
   const dispatch = useAppDispatch();
   const mobileMenuOpen = useAppSelector((state) => state.slots.mobileMenuOpen);
+  const user = useAppSelector((state) => state.auth.user);
 
   const closeMobileMenu = () => {
     dispatch(setMobileMenuOpen(false));
+  };
+
+  const handleOpenLogin = () => {
+    dispatch(setMobileMenuOpen(false));
+    dispatch(openAuthModal());
   };
 
   return (
@@ -95,10 +102,27 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
           </span>
         )}
 
-        {SITE_CONFIG.features.showLobbyLiveBadge && (
-          <span className="hidden rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 md:block">
-            Lobby Live
-          </span>
+        {!user ? (
+          <button
+            type="button"
+            onClick={handleOpenLogin}
+            className="cursor-pointer rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-emerald-400 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+          >
+            Sign In
+          </button>
+        ) : (
+          <div className="flex items-center gap-1.5">
+            <span className="hidden rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 sm:inline-block dark:text-emerald-300">
+              {user.username} · {user.currency} {user.balance.toFixed(2)}
+            </span>
+            <button
+              type="button"
+              onClick={() => dispatch(logoutDummyUser())}
+              className="cursor-pointer rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-200/70 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none dark:border-slate-700 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-[#1e242b]"
+            >
+              Sign Out
+            </button>
+          </div>
         )}
 
         <NavLink

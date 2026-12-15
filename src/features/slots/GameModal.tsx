@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { ENV } from "../../config/env";
+import { openAuthModal } from "../auth/authSlice";
 import { closeGameSession, openGameSession, toggleFavorite } from "./slotSlice";
 import { useLaunchGameMutation } from "../../features/slots/slotsApi";
 import type { GameMode } from "../../types/game";
@@ -9,6 +10,7 @@ export const GameModal: React.FC = () => {
   const dispatch = useAppDispatch();
   const activeSession = useAppSelector((state) => state.slots.activeSession);
   const favoriteIds = useAppSelector((state) => state.slots.favoriteIds);
+  const user = useAppSelector((state) => state.auth.user);
   const [launchGame, { isLoading: isSwitchingMode }] = useLaunchGameMutation();
   const [pendingMode, setPendingMode] = useState<GameMode | null>(null);
   const [switchError, setSwitchError] = useState<string | null>(null);
@@ -55,6 +57,11 @@ export const GameModal: React.FC = () => {
 
   const handleSwitchMode = async (nextMode: GameMode) => {
     if (nextMode === mode || isSwitchingMode) return;
+
+    if (nextMode === "real" && !user) {
+      dispatch(openAuthModal());
+      return;
+    }
 
     const targetGameId = game.id;
     const platform = window.innerWidth < 768 ? "mobile" : "desktop";

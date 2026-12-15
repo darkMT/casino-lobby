@@ -9,6 +9,7 @@ import {
 import { Header } from "./components/Layout/Header";
 import { Sidebar } from "./components/Layout/Sidebar";
 import { Footer } from "./components/Layout/Footer";
+import { LoginModal } from "./features/auth/LoginModal";
 import { GameModal } from "./features/slots/GameModal";
 import { ProfilePage } from "./features/profile/ProfilePage";
 import { LobbyPage } from "./pages/LobbyPage";
@@ -72,6 +73,7 @@ const AppShell: React.FC = () => {
       </div>
 
       <GameModal />
+      <LoginModal />
     </div>
   );
 };

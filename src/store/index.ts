@@ -1,4 +1,5 @@
 import { configureStore, type Middleware } from "@reduxjs/toolkit";
+import authReducer from "../features/auth/authSlice";
 import slotsReducer, { toggleFavorite } from "../features/slots/slotSlice";
 import { casinoApi } from "../services/api/casinoApi";
 
@@ -43,6 +44,7 @@ const preloadedFavoriteIds = loadPersistedFavoriteIds();
 
 export const store = configureStore({
   reducer: {
+    auth: authReducer,
     slots: slotsReducer,
     [casinoApi.reducerPath]: casinoApi.reducer,
   },
