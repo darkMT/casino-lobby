@@ -95,13 +95,6 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
       </div>
 
       <div className="flex items-center gap-1.5 md:gap-2">
-        {SITE_CONFIG.features.showDemoBalancePill && (
-          <span className="hidden rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 sm:inline-block dark:border-slate-800 dark:bg-[#161b20] dark:text-slate-300">
-            Demo Balance: {SITE_CONFIG.currencySymbol}
-            {SITE_CONFIG.defaultDemoBalance}
-          </span>
-        )}
-
         {!user ? (
           <button
             type="button"
