@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { openAuthModal } from "../auth/authSlice";
 import { openGameSession, toggleFavorite } from "./slotSlice";
 import { useGetSlotGamesQuery, useLaunchGameMutation } from "./slotsApi";
 import { LOBBY_ROUTES } from "../../config/navigation";
@@ -20,6 +21,7 @@ export const SlotGrid: React.FC<SlotGridProps> = ({ category }) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const favoriteIds = useAppSelector((state) => state.slots.favoriteIds);
+  const user = useAppSelector((state) => state.auth.user);
 
   const query = searchParams.get("q") ?? "";
   const selectedProvider = searchParams.get("provider") ?? "";
@@ -69,6 +71,11 @@ export const SlotGrid: React.FC<SlotGridProps> = ({ category }) => {
 
   const handleLaunch = async (game: SlotGame, mode: GameMode) => {
     if (isLaunching) return;
+
+    if (mode === "real" && !user) {
+      dispatch(openAuthModal());
+      return;
+    }
 
     const platform = window.innerWidth < 768 ? "mobile" : "desktop";
 
