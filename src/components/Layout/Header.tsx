@@ -44,18 +44,6 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
           ☰
         </button>
 
-        {/* Desktop sidebar toggle — shown only on casino pages */}
-        {showDesktopToggle && (
-          <button
-            type="button"
-            onClick={() => dispatch(toggleSidebar())}
-            aria-label="Toggle navigation sidebar"
-            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-sm text-slate-700 hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none md:flex dark:border-slate-800 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-700"
-          >
-            ☰
-          </button>
-        )}
-
         <Link
           to="/"
           onClick={closeMobileMenu}
