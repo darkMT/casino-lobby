@@ -3,13 +3,14 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { casinoApi } from "./services/api/casinoApi";
-// Adjust the path below to match where your slots reducer is exported
+import authReducer from "./features/auth/authSlice";
 import slotsReducer from "./features/slots/slotSlice";
 import { App } from "./App";
 
 function renderWithStore() {
   const store = configureStore({
     reducer: {
+      auth: authReducer,
       slots: slotsReducer,
       [casinoApi.reducerPath]: casinoApi.reducer,
     },
