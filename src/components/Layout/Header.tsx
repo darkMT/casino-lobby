@@ -1,10 +1,7 @@
 import React from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
-import {
-  setMobileMenuOpen,
-  toggleSidebar,
-} from "../../features/slots/slotSlice";
+import { setMobileMenuOpen } from "../../features/slots/slotSlice";
 import { logoutDummyUser, openAuthModal } from "../../features/auth/authSlice";
 import { HEADER_SITE_LINKS } from "../../config/navigation";
 import { SITE_CONFIG } from "../../config/site";
@@ -15,7 +12,7 @@ interface HeaderProps {
   showDesktopToggle?: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
+export const Header: React.FC<HeaderProps> = () => {
   const dispatch = useAppDispatch();
   const mobileMenuOpen = useAppSelector((state) => state.slots.mobileMenuOpen);
   const user = useAppSelector((state) => state.auth.user);
