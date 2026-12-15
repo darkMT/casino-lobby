@@ -89,33 +89,49 @@ export const Header: React.FC<HeaderProps> = () => {
             Sign In
           </button>
         ) : (
-          <div className="flex items-center gap-1.5">
+          <>
             <span className="hidden rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 sm:inline-block dark:text-emerald-300">
               {user.username} · {user.currency} {user.balance.toFixed(2)}
             </span>
+
+            <NavLink
+              to="/profile"
+              onClick={closeMobileMenu}
+              className={({ isActive }) =>
+                `rounded-md border px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none ${
+                  isActive
+                    ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-300"
+                    : "border-slate-200 bg-slate-100 text-slate-800 hover:border-slate-300 hover:bg-slate-200/70 dark:border-slate-700 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-[#1e242b]"
+                }`
+              }
+            >
+              Profile
+            </NavLink>
+
             <button
               type="button"
               onClick={() => dispatch(logoutDummyUser())}
-              className="cursor-pointer rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-200/70 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none dark:border-slate-700 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-[#1e242b]"
+              aria-label="Sign Out"
+              title="Sign Out"
+              className="inline-flex h-8 w-8 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-200/70 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none max-[320px]:gap-0 max-[320px]:px-2 dark:border-slate-700 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-[#1e242b]"
             >
-              Sign Out
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden="true"
+                className="h-3.5 w-3.5 shrink-0"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"
+                />
+              </svg>
             </button>
-          </div>
+          </>
         )}
-
-        <NavLink
-          to="/profile"
-          onClick={closeMobileMenu}
-          className={({ isActive }) =>
-            `rounded-md border px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none ${
-              isActive
-                ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-300"
-                : "border-slate-200 bg-slate-100 text-slate-800 hover:border-slate-300 hover:bg-slate-200/70 dark:border-slate-700 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-[#1e242b]"
-            }`
-          }
-        >
-          Profile
-        </NavLink>
 
         <ThemeToggle />
       </div>

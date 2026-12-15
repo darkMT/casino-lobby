@@ -264,7 +264,7 @@ export const GameModal: React.FC = () => {
           <button
             type="button"
             onClick={handleCloseModal}
-            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-100 dark:border-transparent dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs text font-bold text-slate-800 transition hover:bg-slate-100 dark:border-transparent dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Back to Lobby
           </button>
