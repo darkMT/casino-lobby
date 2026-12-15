@@ -16,18 +16,23 @@ export const GameModal: React.FC = () => {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const activeSessionRef = useRef(activeSession);
-  activeSessionRef.current = activeSession;
+
+  useEffect(() => {
+    activeSessionRef.current = activeSession;
+  }, [activeSession]);
 
   useEffect(() => {
     if (!activeSession) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     modalRef.current?.focus();
-    setSwitchError(null);
 
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dispatch(closeGameSession());
+      if (e.key === "Escape") {
+        setSwitchError(null);
+        dispatch(closeGameSession());
+      }
     };
     window.addEventListener("keydown", onKeyDown);
 
@@ -42,6 +47,11 @@ export const GameModal: React.FC = () => {
 
   const { game, mode, launchUrl } = activeSession;
   const isFavorite = favoriteIds.includes(game.id);
+
+  const handleCloseModal = () => {
+    setSwitchError(null);
+    dispatch(closeGameSession());
+  };
 
   const handleSwitchMode = async (nextMode: GameMode) => {
     if (nextMode === mode || isSwitchingMode) return;
@@ -85,7 +95,7 @@ export const GameModal: React.FC = () => {
       aria-modal="true"
       aria-label={game.title}
       className="animate-backdrop-fade fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-1.5 backdrop-blur-xs sm:p-4 dark:bg-black/80"
-      onClick={() => dispatch(closeGameSession())}
+      onClick={handleCloseModal}
     >
       <div
         ref={modalRef}
@@ -169,7 +179,7 @@ export const GameModal: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => dispatch(closeGameSession())}
+              onClick={handleCloseModal}
               aria-label="Close game modal"
               className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:text-slate-950 dark:border-slate-800 dark:bg-[#1c2228] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white"
             >
@@ -246,7 +256,7 @@ export const GameModal: React.FC = () => {
           </span>
           <button
             type="button"
-            onClick={() => dispatch(closeGameSession())}
+            onClick={handleCloseModal}
             className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-100 dark:border-transparent dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Back to Lobby
