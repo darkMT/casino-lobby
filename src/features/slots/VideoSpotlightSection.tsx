@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import type { GameMode, SlotGame } from "../../types/game";
 
 interface VideoSpotlightSectionProps {
@@ -16,15 +16,19 @@ const WIN_HIGHLIGHTS = [
 const FALLBACK_THUMB =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='100%25' height='100%25' fill='%231e293b'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-family='sans-serif' font-size='16'>Game Preview</text></svg>";
 
+function handleImageFallback(e: React.SyntheticEvent<HTMLImageElement>) {
+  const img = e.currentTarget;
+  img.onerror = null;
+  img.src = FALLBACK_THUMB;
+}
+
 export const VideoSpotlightSection: React.FC<VideoSpotlightSectionProps> = ({
   games,
   onLaunchGame,
   launchingGameId = null,
 }) => {
-  const spotlightGames = useMemo(() => {
-    const popular = games.filter((game) => game.category.includes("popular"));
-    return (popular.length >= 3 ? popular : games).slice(0, 3);
-  }, [games]);
+  const popular = games.filter((game) => game.category.includes("popular"));
+  const spotlightGames = (popular.length >= 3 ? popular : games).slice(0, 3);
 
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -48,16 +52,14 @@ export const VideoSpotlightSection: React.FC<VideoSpotlightSectionProps> = ({
       {/* Left: Clickable Big Spotlight Button (remains dark for media overlay contrast) */}
       <button
         type="button"
-        disabled={isLaunchingActive}
+        disabled={Boolean(launchingGameId)}
         onClick={() => onLaunchGame(activeGame, "demo")}
         className="group relative flex min-h-[210px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-gradient-to-r from-[#2e2620] via-[#1c1a27] to-[#13111c] p-4 text-left transition hover:border-amber-500/60 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none disabled:cursor-wait disabled:opacity-75 sm:min-h-[245px] sm:p-5 lg:col-span-8 dark:border-slate-800/90 dark:hover:border-amber-400/50"
       >
         <img
           src={activeGame.thumbnailUrl || FALLBACK_THUMB}
           alt={activeGame.title}
-          onError={(e) => {
-            e.currentTarget.src = FALLBACK_THUMB;
-          }}
+          onError={handleImageFallback}
           className="absolute inset-0 h-full w-full object-cover opacity-35 transition duration-500 group-hover:scale-105 group-hover:opacity-45"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25" />
@@ -118,9 +120,7 @@ export const VideoSpotlightSection: React.FC<VideoSpotlightSectionProps> = ({
                 <img
                   src={game.thumbnailUrl || FALLBACK_THUMB}
                   alt={game.title}
-                  onError={(e) => {
-                    e.currentTarget.src = FALLBACK_THUMB;
-                  }}
+                  onError={handleImageFallback}
                   className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-700/70"
                 />
                 <div className="min-w-0">
@@ -135,7 +135,7 @@ export const VideoSpotlightSection: React.FC<VideoSpotlightSectionProps> = ({
 
               <button
                 type="button"
-                disabled={isLaunching}
+                disabled={Boolean(launchingGameId)}
                 onClick={() => onLaunchGame(game, "demo")}
                 className="shrink-0 cursor-pointer rounded-lg border border-emerald-600/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-500 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none disabled:cursor-wait disabled:opacity-50 dark:border-emerald-500/30 dark:text-emerald-400"
               >

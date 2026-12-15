@@ -1,6 +1,6 @@
-// src/features/slots/ProviderCarouselRow.tsx
 import React from "react";
 import { useHorizontalScroll } from "../../hooks/useHorizontalScroll";
+import type { SlotGame } from "../../types/game";
 import {
   CASINO_PROVIDERS,
   type ProviderItem,
@@ -8,6 +8,7 @@ import {
 
 interface ProviderCarouselRowProps {
   providers?: ProviderItem[];
+  games?: SlotGame[];
   selectedProvider?: string;
   onSelectProvider: (providerName: string) => void;
   onSeeAll?: () => void;
@@ -15,6 +16,7 @@ interface ProviderCarouselRowProps {
 
 export const ProviderCarouselRow: React.FC<ProviderCarouselRowProps> = ({
   providers = CASINO_PROVIDERS,
+  games,
   selectedProvider = "",
   onSelectProvider,
   onSeeAll,
@@ -25,9 +27,15 @@ export const ProviderCarouselRow: React.FC<ProviderCarouselRowProps> = ({
       stepRatio: 0.75,
     });
 
+  const liveCounts = new Map<string, number>();
+  if (games) {
+    for (const game of games) {
+      liveCounts.set(game.provider, (liveCounts.get(game.provider) ?? 0) + 1);
+    }
+  }
+
   return (
     <section aria-label="Game providers" className="w-full">
-      {/* Header matching GameCarouselRow (< > All) */}
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <h2 className="font-sans text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
           Provider List
@@ -64,7 +72,6 @@ export const ProviderCarouselRow: React.FC<ProviderCarouselRowProps> = ({
         </div>
       </div>
 
-      {/* Horizontal Provider Strip */}
       <div
         ref={trackRef}
         onScroll={updateScroll}
@@ -72,11 +79,16 @@ export const ProviderCarouselRow: React.FC<ProviderCarouselRowProps> = ({
       >
         {providers.map((provider) => {
           const isSelected = selectedProvider === provider.name;
+          const count = games
+            ? (liveCounts.get(provider.name) ?? 0)
+            : provider.gameCount;
+
           return (
             <button
               key={provider.id}
               type="button"
               aria-pressed={isSelected}
+              aria-label={`${provider.name}, ${count} games`}
               onClick={() => onSelectProvider(provider.name)}
               className={`group flex w-[140px] shrink-0 cursor-pointer snap-start flex-col items-center justify-center rounded-lg border px-3 py-3 text-center transition sm:w-[165px] ${
                 isSelected
@@ -85,7 +97,7 @@ export const ProviderCarouselRow: React.FC<ProviderCarouselRowProps> = ({
               }`}
             >
               <span
-                className={`truncate text-xs font-extrabold tracking-wider transition ${
+                className={`max-w-full truncate text-xs font-extrabold tracking-wider transition ${
                   isSelected
                     ? "text-emerald-700 dark:text-emerald-400"
                     : "text-slate-800 group-hover:text-emerald-600 dark:text-slate-200 dark:group-hover:text-emerald-400"
@@ -94,7 +106,7 @@ export const ProviderCarouselRow: React.FC<ProviderCarouselRowProps> = ({
                 {provider.tag}
               </span>
               <span className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                {provider.gameCount} games
+                {count} {count === 1 ? "game" : "games"}
               </span>
             </button>
           );

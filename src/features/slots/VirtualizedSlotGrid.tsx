@@ -1,6 +1,6 @@
 import React, {
+  useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -8,6 +8,8 @@ import React, {
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { SlotCard } from "./SlotCard";
 import type { GameMode, SlotGame } from "../../types/game";
+
+const VIRTUALIZE_THRESHOLD = 24;
 
 function useGridColumns(): number {
   const getColumns = () => {
@@ -40,28 +42,25 @@ interface VirtualizedSlotGridProps {
   onLaunch: (game: SlotGame, mode: GameMode) => void;
 }
 
-export const VirtualizedSlotGrid: React.FC<VirtualizedSlotGridProps> = ({
+interface VirtualizedListInnerProps extends Omit<
+  VirtualizedSlotGridProps,
+  "favoriteIds"
+> {
+  columns: number;
+  favoriteSet: Set<string>;
+  lazyImage?: boolean;
+}
+
+const VirtualizedListInner: React.FC<VirtualizedListInnerProps> = ({
   games,
-  favoriteIds,
+  columns,
+  favoriteSet,
   isLaunching,
   onToggleFavorite,
   onLaunch,
+  lazyImage = false,
 }) => {
-  const columns = useGridColumns();
   const listRef = useRef<HTMLDivElement | null>(null);
-  const [scrollMargin, setScrollMargin] = useState(0);
-
-  useLayoutEffect(() => {
-    const updateMargin = () => {
-      if (!listRef.current) return;
-      const rect = listRef.current.getBoundingClientRect();
-      setScrollMargin(rect.top + window.scrollY);
-    };
-
-    updateMargin();
-    window.addEventListener("resize", updateMargin);
-    return () => window.removeEventListener("resize", updateMargin);
-  }, [games.length, columns]);
 
   const rows = useMemo(() => {
     const chunked: SlotGame[][] = [];
@@ -71,16 +70,25 @@ export const VirtualizedSlotGrid: React.FC<VirtualizedSlotGridProps> = ({
     return chunked;
   }, [games, columns]);
 
+  const getItemKey = useCallback(
+    (index: number) => {
+      const row = rows[index];
+      if (!row || row.length === 0) return `row-${index}`;
+      return row.map((g) => g.id).join("_");
+    },
+    [rows],
+  );
+
   const rowVirtualizer = useWindowVirtualizer({
     count: rows.length,
-    estimateSize: () => 260,
+    getItemKey,
+    estimateSize: () => 380,
     overscan: 3,
-    scrollMargin,
   });
 
   useEffect(() => {
     rowVirtualizer.measure();
-  }, [columns, rowVirtualizer]);
+  }, [columns, rows, rowVirtualizer]);
 
   const columnGridClass =
     columns === 4
@@ -91,13 +99,15 @@ export const VirtualizedSlotGrid: React.FC<VirtualizedSlotGridProps> = ({
           ? "grid-cols-2"
           : "grid-cols-1";
 
+  const virtualItems = rowVirtualizer.getVirtualItems();
+
   return (
     <div ref={listRef} className="w-full">
       <div
         className="relative w-full"
         style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
       >
-        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+        {virtualItems.map((virtualRow) => {
           const rowGames = rows[virtualRow.index];
           if (!rowGames) return null;
 
@@ -111,16 +121,17 @@ export const VirtualizedSlotGrid: React.FC<VirtualizedSlotGridProps> = ({
                 top: 0,
                 left: 0,
                 width: "100%",
-                transform: `translateY(${virtualRow.start - scrollMargin}px)`,
+                transform: `translateY(${virtualRow.start}px)`,
               }}
-              className="pb-3 sm:pb-4"
+              className="pb-4"
             >
               <div className={`grid gap-3 sm:gap-4 ${columnGridClass}`}>
                 {rowGames.map((game) => (
                   <SlotCard
                     key={game.id}
                     game={game}
-                    isFavorite={favoriteIds.includes(game.id)}
+                    lazyImage={lazyImage}
+                    isFavorite={favoriteSet.has(game.id)}
                     onToggleFavorite={onToggleFavorite}
                     onLaunch={onLaunch}
                     isLaunching={isLaunching}
@@ -132,5 +143,49 @@ export const VirtualizedSlotGrid: React.FC<VirtualizedSlotGridProps> = ({
         })}
       </div>
     </div>
+  );
+};
+
+export const VirtualizedSlotGrid: React.FC<VirtualizedSlotGridProps> = ({
+  games,
+  favoriteIds,
+  isLaunching,
+  onToggleFavorite,
+  onLaunch,
+}) => {
+  const columns = useGridColumns();
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const filterSignature = useMemo(
+    () => games.map((g) => g.id).join(","),
+    [games],
+  );
+
+  if (games.length <= VIRTUALIZE_THRESHOLD) {
+    return (
+      <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {games.map((game) => (
+          <SlotCard
+            key={game.id}
+            game={game}
+            isFavorite={favoriteSet.has(game.id)}
+            onToggleFavorite={onToggleFavorite}
+            onLaunch={onLaunch}
+            isLaunching={isLaunching}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <VirtualizedListInner
+      key={`${columns}-${filterSignature}`}
+      games={games}
+      columns={columns}
+      favoriteSet={favoriteSet}
+      isLaunching={isLaunching}
+      onToggleFavorite={onToggleFavorite}
+      onLaunch={onLaunch}
+    />
   );
 };

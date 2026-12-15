@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -16,15 +16,27 @@ import { InfoPageView } from "./pages/InfoPageView";
 import { LOBBY_ROUTES } from "./config/navigation";
 import { INFO_PAGES } from "./config/pages";
 import { SITE_CONFIG } from "./config/site";
+import { useAppDispatch } from "./store/hooks";
+import { setMobileMenuOpen } from "./features/slots/slotSlice";
 
 const CASINO_PATHS = new Set(LOBBY_ROUTES.map((route) => route.path));
 
 const AppShell: React.FC = () => {
+  const dispatch = useAppDispatch();
   const { pathname } = useLocation();
-  const isCasinoPage = CASINO_PATHS.has(pathname);
+
+  const normalizedPathname =
+    pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+
+  const isCasinoPage = CASINO_PATHS.has(normalizedPathname);
   const showDesktopSidebar = SITE_CONFIG.features.sidebarOnCasinoPagesOnly
     ? isCasinoPage
     : true;
+
+  useEffect(() => {
+    dispatch(setMobileMenuOpen(false));
+    window.scrollTo(0, 0);
+  }, [normalizedPathname, dispatch]);
 
   return (
     <div className="min-h-screen w-full bg-slate-50 text-slate-900 transition-colors dark:bg-[#0d1013] dark:text-slate-100">
@@ -64,9 +76,11 @@ const AppShell: React.FC = () => {
   );
 };
 
+const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+
 export const App: React.FC = () => {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <BrowserRouter basename={ROUTER_BASENAME}>
       <AppShell />
     </BrowserRouter>
   );

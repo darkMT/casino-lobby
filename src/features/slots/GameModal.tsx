@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { ENV } from "../../config/env";
 import { closeGameSession, openGameSession, toggleFavorite } from "./slotSlice";
@@ -10,10 +10,20 @@ export const GameModal: React.FC = () => {
   const activeSession = useAppSelector((state) => state.slots.activeSession);
   const favoriteIds = useAppSelector((state) => state.slots.favoriteIds);
   const [launchGame, { isLoading: isSwitchingMode }] = useLaunchGameMutation();
-  const [pendingMode, setPendingMode] = React.useState<GameMode | null>(null);
+  const [pendingMode, setPendingMode] = useState<GameMode | null>(null);
+  const [switchError, setSwitchError] = useState<string | null>(null);
+
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const activeSessionRef = useRef(activeSession);
+  activeSessionRef.current = activeSession;
 
   useEffect(() => {
     if (!activeSession) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    modalRef.current?.focus();
+    setSwitchError(null);
 
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
@@ -24,6 +34,7 @@ export const GameModal: React.FC = () => {
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus?.();
     };
   }, [activeSession, dispatch]);
 
@@ -34,12 +45,22 @@ export const GameModal: React.FC = () => {
 
   const handleSwitchMode = async (nextMode: GameMode) => {
     if (nextMode === mode || isSwitchingMode) return;
+
+    const targetGameId = game.id;
+    const platform = window.innerWidth < 768 ? "mobile" : "desktop";
     setPendingMode(nextMode);
+    setSwitchError(null);
+
     try {
       const response = await launchGame({
-        gameId: game.id,
+        gameId: targetGameId,
         mode: nextMode,
+        platform,
       }).unwrap();
+
+      // Guard against the modal closing or switching games while in flight
+      if (activeSessionRef.current?.game.id !== targetGameId) return;
+
       dispatch(
         openGameSession({
           game,
@@ -47,8 +68,12 @@ export const GameModal: React.FC = () => {
           launchUrl: response.launchUrl,
         }),
       );
-    } catch (err) {
-      console.error("Failed to switch game mode:", err);
+    } catch {
+      if (activeSessionRef.current?.game.id === targetGameId) {
+        setSwitchError(
+          `Unable to switch to ${nextMode} mode. Please try again.`,
+        );
+      }
     } finally {
       setPendingMode(null);
     }
@@ -63,9 +88,11 @@ export const GameModal: React.FC = () => {
       onClick={() => dispatch(closeGameSession())}
     >
       <div
+        ref={modalRef}
+        tabIndex={-1}
         key={activeSession.game.id}
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-pop flex h-[calc(100dvh-0.75rem)] max-h-[calc(100dvh-0.75rem)] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:h-[82vh] sm:max-h-[90vh] sm:rounded-2xl dark:border-slate-800 dark:bg-[#111519]"
+        className="animate-modal-pop flex h-[calc(100dvh-0.75rem)] max-h-[calc(100dvh-0.75rem)] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl outline-none sm:h-[82vh] sm:max-h-[90vh] sm:rounded-2xl dark:border-slate-800 dark:bg-[#111519]"
       >
         <div className="flex shrink-0 items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2.5 sm:items-center sm:px-4 sm:py-3 dark:border-slate-800/90 dark:bg-[#151a1f]">
           <div className="min-w-0 flex-1">
@@ -151,6 +178,22 @@ export const GameModal: React.FC = () => {
           </div>
         </div>
 
+        {switchError && (
+          <div
+            role="alert"
+            className="flex items-center justify-between border-b border-red-500/30 bg-red-950/60 px-4 py-1.5 text-xs text-red-200"
+          >
+            <span>{switchError}</span>
+            <button
+              type="button"
+              onClick={() => setSwitchError(null)}
+              className="cursor-pointer font-semibold underline hover:text-white"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {/* Game stage remains dark in both themes for optimal canvas contrast */}
         <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#0b0e11] via-[#10151a] to-[#0b0e11]">
           {isSwitchingMode ? (
@@ -182,9 +225,11 @@ export const GameModal: React.FC = () => {
             </div>
           ) : (
             <iframe
+              key={`${game.id}-${mode}-${launchUrl}`}
               src={launchUrl}
               title={game.title}
               allow="autoplay; fullscreen; encrypted-media"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
               allowFullScreen
               className="h-full w-full border-0"
             />

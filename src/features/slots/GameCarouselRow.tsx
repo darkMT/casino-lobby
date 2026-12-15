@@ -1,4 +1,3 @@
-// src/features/slots/GameCarouselRow.tsx
 import React from "react";
 import type { GameMode, SlotGame } from "../../types/game";
 import { useHorizontalScroll } from "../../hooks/useHorizontalScroll";
@@ -35,8 +34,10 @@ export const GameCarouselRow: React.FC<GameCarouselRowProps> = ({
 
   if (games.length === 0) return null;
 
+  const favoriteSet = new Set(favoriteIds);
+
   return (
-    <section className="w-full">
+    <section aria-label={title} className="w-full">
       {/* Section Header matching < > All */}
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
@@ -85,10 +86,13 @@ export const GameCarouselRow: React.FC<GameCarouselRowProps> = ({
         }`}
       >
         {games.map((game) => (
-          <div key={game.id} className="w-[260px] shrink-0 snap-start">
+          <div
+            key={game.id}
+            className="w-[220px] shrink-0 snap-start sm:w-[260px]"
+          >
             <SlotCard
               game={game}
-              isFavorite={favoriteIds.includes(game.id)}
+              isFavorite={favoriteSet.has(game.id)}
               onToggleFavorite={onToggleFavorite}
               onLaunch={onLaunch}
               isLaunching={isLaunching}

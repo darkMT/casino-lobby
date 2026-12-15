@@ -28,9 +28,11 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
         <button
           type="button"
           onClick={() => dispatch(setMobileMenuOpen(!mobileMenuOpen))}
-          aria-label="Open navigation menu"
+          aria-label={
+            mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
           aria-expanded={mobileMenuOpen}
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-sm text-slate-700 hover:border-slate-300 md:hidden dark:border-slate-800 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-700"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-sm text-slate-700 hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none md:hidden dark:border-slate-800 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-700"
         >
           ☰
         </button>
@@ -41,7 +43,7 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
             type="button"
             onClick={() => dispatch(toggleSidebar())}
             aria-label="Toggle navigation sidebar"
-            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-sm text-slate-700 hover:border-slate-300 md:flex dark:border-slate-800 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-700"
+            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-sm text-slate-700 hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none md:flex dark:border-slate-800 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-700"
           >
             ☰
           </button>
@@ -50,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
         <Link
           to="/"
           onClick={closeMobileMenu}
-          className="flex items-center gap-1 md:gap-2"
+          className="flex items-center gap-1 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none md:gap-2"
         >
           <img
             src={logo}
@@ -72,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
               to={item.to}
               end={item.exact}
               className={({ isActive }) =>
-                `relative rounded-md px-2.5 py-1.5 transition ${
+                `relative rounded-md px-2.5 py-1.5 transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none ${
                   isActive
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-slate-600 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
@@ -94,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
         )}
 
         {SITE_CONFIG.features.showLobbyLiveBadge && (
-          <span className="rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hidden md:block">
+          <span className="hidden rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 md:block">
             Lobby Live
           </span>
         )}
@@ -103,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({ showDesktopToggle = true }) => {
           to="/profile"
           onClick={closeMobileMenu}
           className={({ isActive }) =>
-            `rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
+            `rounded-md border px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none ${
               isActive
                 ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-300"
                 : "border-slate-200 bg-slate-100 text-slate-800 hover:border-slate-300 hover:bg-slate-200/70 dark:border-slate-700 dark:bg-[#171c21] dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-[#1e242b]"

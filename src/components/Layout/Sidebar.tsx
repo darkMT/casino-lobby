@@ -8,13 +8,31 @@ import logo from "../../assets/logo.png";
 
 interface SidebarProps {
   showOnDesktop?: boolean;
+  sidebarCollapsed?: boolean;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ showOnDesktop = true }) => {
+let activeScrollLockCount = 0;
+
+function acquireBodyScrollLock(): () => void {
+  if (typeof document === "undefined") return () => {};
+  activeScrollLockCount += 1;
+  if (activeScrollLockCount === 1) {
+    document.body.style.overflow = "hidden";
+  }
+  return () => {
+    activeScrollLockCount = Math.max(0, activeScrollLockCount - 1);
+    if (activeScrollLockCount === 0) {
+      document.body.style.overflow = "";
+    }
+  };
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({
+  showOnDesktop = true,
+  sidebarCollapsed = false,
+}) => {
   const dispatch = useAppDispatch();
-  const { sidebarCollapsed, mobileMenuOpen } = useAppSelector(
-    (state) => state.slots,
-  );
+  const mobileMenuOpen = useAppSelector((state) => state.slots.mobileMenuOpen);
   const favoriteIds = useAppSelector((state) => state.slots.favoriteIds);
 
   const visibleSidebarRoutes = useMemo(
@@ -36,14 +54,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ showOnDesktop = true }) => {
   useEffect(() => {
     if (!mobileMenuOpen) return;
 
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireBodyScrollLock();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") dispatch(setMobileMenuOpen(false));
     };
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = "";
+      releaseScrollLock();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [mobileMenuOpen, dispatch]);
@@ -77,7 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ showOnDesktop = true }) => {
           <Link
             to="/"
             onClick={closeMobileMenu}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
           >
             <img
               src={logo}
@@ -92,7 +110,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ showOnDesktop = true }) => {
             type="button"
             onClick={closeMobileMenu}
             aria-label="Close navigation menu"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs text-slate-700 hover:text-slate-950 dark:border-slate-800 dark:bg-[#171c21] dark:text-slate-300 dark:hover:text-white"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs text-slate-700 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none dark:border-slate-800 dark:bg-[#171c21] dark:text-slate-300 dark:hover:text-white"
           >
             ✕
           </button>
@@ -112,7 +130,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ showOnDesktop = true }) => {
                       to={item.to}
                       onClick={closeMobileMenu}
                       className={({ isActive }) =>
-                        `flex w-full items-center rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                        `flex w-full items-center rounded-lg px-3 py-2 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none ${
                           isActive
                             ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#171c21] dark:hover:text-slate-200"
@@ -143,15 +161,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ showOnDesktop = true }) => {
                   end={item.path === "/"}
                   onClick={closeMobileMenu}
                   title={sidebarCollapsed ? item.label : undefined}
+                  aria-label={sidebarCollapsed ? item.label : undefined}
                   className={({ isActive }) =>
-                    `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition md:gap-2.5 md:px-2.5 md:py-2 ${
+                    `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none md:gap-2.5 md:px-2.5 md:py-2 ${
+                      sidebarCollapsed ? "md:justify-center md:px-0" : ""
+                    } ${
                       isActive
                         ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                         : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#171c21] dark:hover:text-slate-200"
                     }`
                   }
                 >
-                  <span className="text-sm">{item.icon}</span>
+                  <span className="shrink-0 text-sm">{item.icon}</span>
                   <span
                     className={`truncate ${
                       sidebarCollapsed ? "md:hidden" : "inline"

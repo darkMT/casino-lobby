@@ -10,6 +10,16 @@ interface SlotCardProps {
   onToggleFavorite: (gameId: string) => void;
   onLaunch: (game: SlotGame, mode: GameMode) => void;
   isLaunching: boolean;
+  lazyImage?: boolean;
+}
+
+const FALLBACK_THUMB =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='100%25' height='100%25' fill='%230f172a'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='sans-serif' font-size='14'>No Preview</text></svg>";
+
+function handleImageFallback(e: React.SyntheticEvent<HTMLImageElement>) {
+  const img = e.currentTarget;
+  img.onerror = null;
+  img.src = FALLBACK_THUMB;
 }
 
 export const SlotCard: React.FC<SlotCardProps> = ({
@@ -18,6 +28,7 @@ export const SlotCard: React.FC<SlotCardProps> = ({
   onToggleFavorite,
   onLaunch,
   isLaunching,
+  lazyImage = true,
 }) => {
   const [isActionsOpen, setIsActionsOpen] = useState(false);
 
@@ -25,10 +36,12 @@ export const SlotCard: React.FC<SlotCardProps> = ({
     <article className="group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 dark:border-slate-800/90 dark:bg-[#14181c] dark:hover:border-slate-700">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-950">
         <img
-          src={game.thumbnailUrl}
+          src={game.thumbnailUrl || FALLBACK_THUMB}
           alt={game.title}
+          onError={handleImageFallback}
+          loading={lazyImage ? "lazy" : "eager"}
+          decoding="async"
           className="h-full w-full object-cover transition duration-300 md:group-hover:scale-105"
-          loading="lazy"
         />
 
         {game.isNew && (
@@ -37,7 +50,7 @@ export const SlotCard: React.FC<SlotCardProps> = ({
           </Badge>
         )}
 
-        {/* Mobile / Tablet Toggle Button (hidden on desktop md+ where hover works) */}
+        {/* Mobile / Tablet Toggle Button (hidden on desktop md+ where hover/focus-within works) */}
         <button
           type="button"
           onClick={() => setIsActionsOpen((prev) => !prev)}
@@ -47,7 +60,7 @@ export const SlotCard: React.FC<SlotCardProps> = ({
               ? `Hide play options for ${game.title}`
               : `Show play options for ${game.title}`
           }
-          className="absolute top-2 right-2 z-9 flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-950/85 text-xs font-bold text-emerald-400 backdrop-blur-sm transition active:scale-95 md:hidden"
+          className="absolute top-2 right-2 z-9 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-700 bg-slate-950/85 text-xs font-bold text-emerald-400 backdrop-blur-sm transition active:scale-95 md:hidden"
         >
           {isActionsOpen ? "✕" : "▶"}
         </button>
@@ -56,8 +69,8 @@ export const SlotCard: React.FC<SlotCardProps> = ({
         <div
           className={`absolute inset-0 z-8 flex flex-col items-center justify-center gap-2 bg-neutral-950/85 p-3 transition-opacity ${
             isActionsOpen
-              ? "pointer-events-auto opacity-100"
-              : "pointer-events-none opacity-0 md:group-hover:pointer-events-auto md:group-hover:opacity-100 md:focus-within:pointer-events-auto md:focus-within:opacity-100"
+              ? "visible pointer-events-auto opacity-100"
+              : "invisible pointer-events-none opacity-0 md:visible md:group-hover:pointer-events-auto md:group-hover:opacity-100 md:focus-within:pointer-events-auto md:focus-within:opacity-100"
           }`}
         >
           <Button
@@ -94,7 +107,7 @@ export const SlotCard: React.FC<SlotCardProps> = ({
             <h3 className="truncate text-left text-sm font-bold text-slate-900 dark:text-white">
               {game.title}
             </h3>
-            <p className="text-left text-xs text-slate-500 dark:text-slate-400">
+            <p className="truncate text-left text-xs text-slate-500 dark:text-slate-400">
               {game.provider}
             </p>
           </div>
@@ -107,7 +120,7 @@ export const SlotCard: React.FC<SlotCardProps> = ({
                 : `Add ${game.title} to favorites`
             }
             onClick={() => onToggleFavorite(game.id)}
-            className="h-7 w-7 shrink-0 rounded-md px-1.5 py-0.5 text-xl text-amber-500 transition hover:bg-slate-100 dark:text-amber-400 dark:hover:bg-slate-800"
+            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-amber-500 transition hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none dark:text-amber-400 dark:hover:bg-slate-800"
           >
             <svg
               viewBox="0 0 24 24"

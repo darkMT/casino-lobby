@@ -5,7 +5,7 @@ import { SITE_CONFIG } from "../../config/site";
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="mt-10 border-t border-slate-200 pt-6 pb-8 text-xs text-slate-600 transition-colors dark:border-slate-800/80 dark:text-slate-500">
+    <footer className="mt-10 border-t border-slate-200 pt-6 pb-8 text-xs text-slate-600 transition-colors dark:border-slate-800/80 dark:text-slate-400">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <nav
           aria-label="Footer navigation"
@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
             <Link
               key={item.to}
               to={item.to}
-              className="font-semibold text-slate-700 transition hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
+              className="rounded-sm font-semibold text-slate-700 transition hover:text-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none dark:text-slate-300 dark:hover:text-emerald-400"
             >
               {item.label}
             </Link>

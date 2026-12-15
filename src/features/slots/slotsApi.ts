@@ -41,7 +41,11 @@ const mapBackendGames = (
   const list = Array.isArray(raw) ? raw : (raw.data ?? []);
 
   return list.map((item) => {
-    const rawCats = item.categories ?? item.category ?? [];
+    const rawCats = Array.isArray(item.categories)
+      ? item.categories
+      : Array.isArray(item.category)
+        ? item.category
+        : [];
     const normalizedCats = rawCats
       .map((c) => c.trim().toLowerCase() as SlotItemCategory)
       .filter((c): c is SlotItemCategory => VALID_ITEM_CATEGORIES.has(c));
@@ -84,17 +88,23 @@ export const slotsApi = casinoApi.injectEndpoints({
           response as BackendGameDTO[] | { data: BackendGameDTO[] },
         );
       },
-      providesTags: ["Games"],
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.map(({ id }) => ({ type: "Games" as const, id })),
+              { type: "Games", id: "LIST" },
+            ]
+          : [{ type: "Games", id: "LIST" }],
     }),
 
     launchGame: builder.mutation<LaunchGameResponse, LaunchGameRequest>({
-      query: ({ gameId, mode }) => ({
+      query: ({ gameId, mode, platform }) => ({
         url: `/games/${gameId}/launch`,
         method: "POST",
         body: {
           mode,
           currency: "EUR",
-          platform: window.innerWidth < 768 ? "mobile" : "desktop",
+          platform,
         },
       }),
     }),

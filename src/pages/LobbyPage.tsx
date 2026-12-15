@@ -15,7 +15,17 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ category }) => {
     <ErrorBoundary
       key={category}
       fallbackTitle={`Unable to load ${category} games`}
-      onReset={() => setSearchParams({}, { replace: true })}
+      onReset={() =>
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete("q");
+            next.delete("provider");
+            return next;
+          },
+          { replace: true },
+        )
+      }
     >
       <SlotGrid category={category} />
     </ErrorBoundary>

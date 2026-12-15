@@ -54,6 +54,17 @@ export const SlotGrid: React.FC<SlotGridProps> = ({ category }) => {
     setSearchParams(next, { replace: true });
   }
 
+  function handleClearProvider() {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("provider");
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
   const launchingGameId = isLaunching ? (launchingArgs?.gameId ?? null) : null;
 
   const handleLaunch = async (game: SlotGame, mode: GameMode) => {
@@ -92,12 +103,14 @@ export const SlotGrid: React.FC<SlotGridProps> = ({ category }) => {
 
   const normalizedQuery = query.trim().toLowerCase();
 
+  const favoriteSet = new Set(favoriteIds);
+
   const filteredGames = games.filter((game) => {
     const matchesCategory =
       category === "all"
         ? true
         : category === "favorites"
-          ? favoriteIds.includes(game.id)
+          ? favoriteSet.has(game.id)
           : game.category.includes(category);
 
     const matchesProvider =
@@ -124,7 +137,7 @@ export const SlotGrid: React.FC<SlotGridProps> = ({ category }) => {
             if (route.category === "favorites") {
               return {
                 ...route,
-                items: games.filter((game) => favoriteIds.includes(game.id)),
+                items: games.filter((game) => favoriteSet.has(game.id)),
               };
             }
             const slotCategory = route.category;
@@ -193,8 +206,9 @@ export const SlotGrid: React.FC<SlotGridProps> = ({ category }) => {
           {selectedProvider && (
             <button
               type="button"
-              onClick={() => handleProviderChange("")}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+              onClick={handleClearProvider}
+              aria-label={`Clear ${selectedProvider} provider filter`}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/20 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none dark:text-emerald-300"
             >
               <span>Provider: {selectedProvider}</span>
               <span aria-hidden="true">✕</span>

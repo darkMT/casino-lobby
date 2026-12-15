@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { GameMode, SlotGame } from "../../types/game";
+import type { RootState } from "../../store/index";
 
 export interface ActiveSession {
   game: SlotGame;
@@ -28,6 +29,7 @@ const slotsSlice = createSlice({
   reducers: {
     openGameSession(state, action: PayloadAction<ActiveSession>) {
       state.activeSession = action.payload;
+      state.mobileMenuOpen = false;
     },
     closeGameSession(state) {
       state.activeSession = null;
@@ -57,5 +59,9 @@ export const {
   setMobileMenuOpen,
   toggleFavorite,
 } = slotsSlice.actions;
+
+export const selectActiveSession = (state: RootState) =>
+  state.slots.activeSession;
+export const selectFavoriteIds = (state: RootState) => state.slots.favoriteIds;
 
 export default slotsSlice.reducer;
